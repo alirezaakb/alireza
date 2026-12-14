@@ -1,0 +1,1904 @@
+/* Alireza Akbari — résumé site
+ *
+ *   1. Fonts and the picture       9. Monitors (shared frame)
+ *   2. Tokens                     10. Pipeline
+ *   3. Base                       11. Sections
+ *   4. Shared pieces              12. Experience, skills, education
+ *   5. Header                     13. Projects
+ *   6. Hero picture               14. Contact, city, footer
+ *   7. Terminal and snake         15. Cable and wallpaper
+ *   8. Name, intro and facts      16. Smaller screens, no JS, print
+ */
+
+
+/* ============================================================ 1. Fonts and the picture */
+
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url(assets/fonts/jetbrains-mono-400.woff2) format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 500; font-display: swap; src: url(assets/fonts/jetbrains-mono-500.woff2) format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 700; font-display: swap; src: url(assets/fonts/jetbrains-mono-700.woff2) format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 800; font-display: swap; src: url(assets/fonts/jetbrains-mono-800.woff2) format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: italic; font-weight: 800; font-display: swap; src: url(assets/fonts/jetbrains-mono-800-italic.woff2) format('woff2'); }
+/* the pixel letters of the name: a small subset, loaded before the name shows so it never flashes in a fallback font */
+@font-face { font-family: 'Name Art'; font-style: normal; font-weight: 400; font-display: block; src: url(assets/fonts/name-art.woff2) format('woff2'); }
+
+/* the painting: AVIF where supported, WebP otherwise; the full 2576 px only on large high-density screens */
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: url(assets/images/retro-computer-1600.webp) center / 100% 100% no-repeat;
+  background-image: image-set(url(assets/images/retro-computer-1600.avif) type('image/avif'), url(assets/images/retro-computer-1600.webp) type('image/webp'));
+}
+
+@media (min-width: 900px) and (min-resolution: 1.5dppx) {
+  .photo {
+    background-image: url(assets/images/retro-computer-2576.webp);
+    background-image: image-set(url(assets/images/retro-computer-2576.avif) type('image/avif'), url(assets/images/retro-computer-2576.webp) type('image/webp'));
+  }
+}
+
+
+/* ============================================================ 2. Tokens */
+
+:root {
+  /* page */
+  --bg: #060509;
+  --bg-rgb: 6 5 9;
+  --surface: #0F0D16;
+  --line: #231F30;
+  --edge: #3A3450;
+  --text: #E6E3EE;
+  --muted: #A29EB5;
+
+  /* neon and the monitor screens */
+  --accent: #4CC7E9;
+  --accent-rgb: 76 199 233;
+  --name-fill: #07070C;
+  --screen: #0D2128;
+  --screen-line: rgb(var(--accent-rgb) / 0.26);
+  --screen-title: #EAF6FA;
+  --screen-text: #AFC6CE;
+  --screen-dim: #86A6B0;
+  --glow-white: #DFF8FF;
+
+  /* the sunset of the painting */
+  --amber: #F7B34A;
+  --orange: #F28A3A;
+  --red: #EC5F4F;
+  --pink: #E0457B;
+  --magenta: #A545A8;
+
+  /* purple monitor frames and keycaps */
+  --bezel-edge: #5D4F98;
+  --bezel-off: #4E4280;
+  --bezel: linear-gradient(165deg, #4A3F75 0%, #2E2650 38%, #1C1733 100%);
+  --keycap-edge: #5A5884;
+  --keycap: linear-gradient(180deg, #4C4A74 0%, #3A3860 55%, #2D2B4C 100%);
+
+  /* layout */
+  --px: max(40px, calc((100vw - 1160px) / 2));            /* page side padding */
+  --section-gap: clamp(40px, 5.5vw, 80px);
+  --label-col: clamp(230px, 24vw, 300px);
+  /* stage width: as wide as the screen allows while the name still fits in the first view */
+  --stage-w: min(1280px, 100vw, max(700px, calc((100vh - 150px) * 16 / 9)));
+  --stage-w: min(1280px, 100vw, max(700px, calc((100svh - 150px) * 16 / 9)));
+}
+
+
+/* ============================================================ 3. Base */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  position: relative;
+  margin: 0;
+  overflow-x: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 16px / 1.65 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-ligatures: none;
+}
+
+h1, h2, h3, p, dl, dd, ol, ul, pre {
+  margin: 0;
+  padding: 0;
+}
+
+ol, ul {
+  list-style: none;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+[id] {
+  scroll-margin-top: 24px;
+}
+
+
+/* ============================================================ 4. Shared pieces */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.label {
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.icon-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 28px;
+  border-radius: 999px;
+  font-size: 15.5px;
+  font-weight: 700;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.btn-primary:hover {
+  filter: brightness(1.08);
+}
+
+.btn-ghost {
+  padding: 0 26px;
+  border: 1px solid var(--edge);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.btn-ghost:hover {
+  border-color: var(--muted);
+}
+
+.btn-ghost .icon {
+  color: var(--pink);
+}
+
+.btn-small {
+  height: 44px;
+  margin-left: 12px;
+  padding: 0 18px;
+  font-size: 14px;
+}
+
+.round-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.mobile-only {
+  display: none;
+}
+
+/* the picture's layers: everything is placed in % of the painting */
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+
+/* ============================================================ 5. Header */
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  height: 80px;
+  padding: 0 var(--px);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 44px;
+  margin-right: auto;
+  color: var(--text);
+}
+
+.brand b {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+/* a tiny monitor with two eyes */
+.logo {
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 25px;
+  border: 1.5px solid var(--accent);
+  border-radius: 7px / 6px;
+  background: var(--screen);
+}
+
+.logo i {
+  position: absolute;
+  top: 28%;
+  width: 15%;
+  height: 44%;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 14px rgb(var(--accent-rgb) / 0.7);
+  transition: transform 140ms ease-out;     /* they look around and blink with the big monitor's eyes */
+}
+
+.logo i:first-child { left: 22%; }
+.logo i:last-child { left: 63%; }
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 14px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.nav-link:hover {
+  color: var(--text);
+}
+
+/* the terminal button next to the menu */
+.site-header > .round-btn {
+  margin-left: -20px;
+  color: var(--muted);
+}
+
+.site-header > .round-btn:hover {
+  border-color: var(--muted);
+  color: var(--text);
+}
+
+.menu {
+  position: relative;
+  display: none;
+}
+
+.menu summary {
+  list-style: none;
+  color: var(--text);
+}
+
+.menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.menu nav {
+  position: absolute;
+  top: 54px;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+  padding: 8px;
+  border: 1px solid var(--edge);
+  background: var(--surface);
+}
+
+.menu nav a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.menu nav a:hover {
+  background: var(--bg);
+}
+
+.menu nav .icon {
+  color: var(--pink);
+}
+
+
+/* ============================================================ 6. Hero picture */
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 88px;
+}
+
+.stage {
+  position: relative;
+  width: min(100%, var(--stage-w));
+  aspect-ratio: 1280 / 720;
+  overflow: hidden;
+}
+
+/* keeps the painting centred when the stage is narrower than it (phones) */
+.frame {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  aspect-ratio: 1280 / 720;
+  transform: translateX(-50%);
+}
+
+/* the painting and everything drawn on it; drifts with the pointer */
+.picture {
+  position: absolute;
+  inset: 0;
+  transition: transform 320ms ease-out;
+}
+
+/* soft edges where the painting meets the page */
+.fade {
+  position: absolute;
+  pointer-events: none;
+}
+
+.fade-top { top: 0; right: 0; left: 0; height: 6%; background: linear-gradient(to bottom, var(--bg), rgb(var(--bg-rgb) / 0)); }
+.fade-bottom { right: 0; bottom: 0; left: 0; height: 32%; background: linear-gradient(to top, var(--bg), rgb(var(--bg-rgb) / 0)); }
+.fade-left { top: 0; bottom: 0; left: 0; width: 7%; background: linear-gradient(to right, var(--bg), rgb(var(--bg-rgb) / 0)); }
+.fade-right { top: 0; right: 0; bottom: 0; width: 7%; background: linear-gradient(to left, var(--bg), rgb(var(--bg-rgb) / 0)); }
+
+/* light on the painting: the sunset pulses, the towers glow with their lit monitors */
+.glow {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: color-dodge;
+}
+
+.sun-glow {
+  top: 52.1%;
+  left: 30.3%;
+  width: 40.6%;
+  height: 26.4%;
+  background: radial-gradient(closest-side, rgb(255 190 110 / 0.9) 0%, rgb(255 120 90 / 0.45) 55%, rgb(255 120 90 / 0) 100%);
+  transition: opacity 130ms linear;
+}
+
+.tower-glow {
+  top: 0;
+  background: radial-gradient(closest-side, rgb(255 214 170 / 0.8) 0%, rgb(255 180 140 / 0) 100%);
+  transition: opacity 1800ms ease-in-out;
+}
+
+.tower-glow.left { left: 9.4%; width: 32.8%; height: 72.2%; }
+.tower-glow.right { left: 60.9%; width: 35.9%; height: 83.3%; }
+
+/* the keyboard body, traced from the painting; a band of light sweeps across it */
+.keyboard-glow {
+  position: absolute;
+  top: 60.11%;
+  left: 6.33%;
+  width: 38.39%;
+  height: 39.89%;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: color-dodge;
+  clip-path: polygon(5.3% 3.8%, 31% 0.7%, 66.6% 0, 100% 53.5%, 92.5% 100%, 48.2% 100%, 0 17.5%);
+}
+
+.keyboard-sweep {
+  position: absolute;
+  top: -30%;
+  left: 0;
+  display: block;
+  width: 28%;
+  height: 160%;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0) 0%, rgb(255 235 245 / 0.4) 50%, rgb(255 255 255 / 0) 100%);
+  opacity: 0;
+  transition: transform 125ms linear, opacity 125ms linear;
+}
+
+/* the monitors in the towers (created by script.js) */
+.tower-screen {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  transition: opacity 1800ms ease-in-out;
+}
+
+.tower-screen i {
+  position: absolute;
+  inset: 0;
+  transition: opacity 260ms linear;
+}
+
+.city-window {
+  position: absolute;
+  opacity: 0;
+  transition: opacity 600ms ease-in-out;
+}
+
+.spark {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0;
+  transition: transform 125ms linear, opacity 125ms linear;
+}
+
+/* the data pulse running along the painted cable */
+.cable-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+  background: #D8F6FF;
+  box-shadow: 0 0 10px 3px rgb(var(--accent-rgb) / 0.9);
+  opacity: 0;
+  transition: transform 125ms linear, opacity 125ms linear;
+}
+
+/* the keys of the painted keyboard (created by script.js) light up when typed or clicked */
+.key {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgb(150 235 255 / 0.95);
+  opacity: 0;
+  cursor: default;
+  pointer-events: auto;
+  mix-blend-mode: screen;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 420ms ease-out;
+}
+
+.key.lit {
+  opacity: 1;
+  transition: none;
+}
+
+/* power button on the monitor's bezel */
+.power-btn {
+  position: absolute;
+  top: 49.62%;
+  left: 35.714%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.398%;
+  height: 2.484%;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #4A4760;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #34314A 0%, #17151F 100%);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.08), inset 0 -2px 3px rgb(0 0 0 / 0.5);
+  color: var(--accent);
+  filter: drop-shadow(0 0 4px var(--accent));
+  cursor: default;
+  transition: color 300ms ease-out, filter 300ms ease-out;
+}
+
+.power-btn::before {       /* a bigger target than the drawn button */
+  content: "";
+  position: absolute;
+  inset: -70%;
+}
+
+.power-btn svg {
+  display: block;
+  width: 62%;
+  height: 62%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.power-btn.is-off {
+  color: #6E6A88;
+  filter: none;
+}
+
+.power-led {
+  position: absolute;
+  top: 50.449%;
+  left: 37.811%;
+  width: 0.466%;
+  height: 0.828%;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  pointer-events: none;
+  transition: background 300ms ease-out, box-shadow 300ms ease-out;
+}
+
+.power-led.is-off {
+  background: var(--amber);
+  box-shadow: 0 0 8px var(--amber);
+}
+
+/* the big monitor's screen */
+.screen {
+  position: absolute;
+  top: 9.58%;
+  left: 38.125%;
+  width: 25.39%;
+  height: 36.11%;
+  overflow: hidden;
+  border-radius: 6.8% / 8.5%;
+  background: #04272F;
+  container-type: size;
+  transition: box-shadow 130ms linear;
+}
+
+.screen::after {           /* curved-glass vignette */
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 52px 18px rgb(2 22 28 / 0.9);
+}
+
+.bits {
+  padding-top: 14px;           /* fallbacks for browsers without container units */
+  padding-top: 5.5cqh;
+  font: inherit;
+  font-size: 15.6px;
+  font-size: 6cqh;
+  line-height: 17.8px;
+  line-height: 6.846cqh;
+  letter-spacing: 0.04em;
+  white-space: pre;
+  color: rgb(var(--accent-rgb) / 0.74);
+}
+
+.eye {
+  position: absolute;
+  top: 32.5%;
+  width: 7.2%;
+  height: 17%;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 14px rgb(var(--accent-rgb) / 0.7);
+  cursor: default;
+  transition: transform 140ms ease-out, opacity 300ms ease-out;
+}
+
+.eye::before {             /* easier to click */
+  content: "";
+  position: absolute;
+  inset: -30% -60%;
+}
+
+.eye.left { left: 18.3%; }
+.eye.right { left: 73.2%; }
+
+.scanline {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgb(160 235 255 / 0) 0%, rgb(160 235 255 / 0.17) 8%, rgb(160 235 255 / 0) 16%, rgb(160 235 255 / 0) 100%);
+  transition: transform 125ms linear;
+}
+
+/* the tube opening on power-on, closing on power-off */
+.shutter {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 49.4%;
+  background: #020609;
+  transition: height 125ms linear;
+}
+
+.shutter.top { top: 0; }
+.shutter.bottom { bottom: 0; }
+
+.boot-line {
+  position: absolute;
+  top: 50%;
+  right: 4%;
+  left: 4%;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--glow-white);
+  box-shadow: 0 0 12px 2px rgb(120 220 255 / 0.9);
+  opacity: 0;
+  transform: scaleX(0);
+  transition: transform 125ms linear, opacity 125ms linear;
+}
+
+
+/* ============================================================ 7. Terminal and snake (on the big monitor) */
+
+.screen.terminal-open .bits {
+  opacity: 0.1 !important;    /* beats the opacity script.js sets on every tick */
+}
+
+.screen.terminal-open .eye {
+  opacity: 0;
+}
+
+.terminal,
+.snake {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 5% 7% 4%;
+}
+
+.terminal {
+  z-index: 3;
+  background: rgb(2 24 30 / 0.55);
+  font-size: 12px;
+  font-size: max(10px, 4.6cqh);
+  line-height: 1.4;
+  color: var(--screen-text);
+}
+
+.terminal[hidden],
+.snake[hidden],
+.snake-over[hidden] {
+  display: none;
+}
+
+.terminal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  height: 2.2em;
+  border-bottom: 1px solid var(--screen-line);
+  color: var(--screen-dim);
+}
+
+.terminal-head button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.2em;
+  height: 2.2em;
+  margin: 0 -0.6em 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--screen-text);
+  cursor: pointer;
+}
+
+.terminal-head button:hover {
+  color: var(--screen-title);
+}
+
+.terminal-head .icon {
+  width: 1.2em;
+  height: 1.2em;
+}
+
+.terminal-output {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding-top: 0.35em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  scrollbar-width: none;
+}
+
+.terminal-output::-webkit-scrollbar {
+  display: none;
+}
+
+.terminal-output > :first-child {   /* lines stack up from the bottom */
+  margin-top: auto;
+}
+
+.line-cmd { color: var(--screen-title); }
+.line-err { color: var(--amber); }
+.line-dim { color: var(--screen-dim); }
+
+.terminal-input {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  flex: none;
+  height: 2.2em;
+}
+
+.terminal-input span {
+  color: var(--accent);
+}
+
+.terminal-input input {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  color: var(--screen-title);
+  caret-color: var(--accent);
+}
+
+.snake {
+  z-index: 4;
+  background: #04222A;
+}
+
+.snake-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  height: 10cqh;
+  border-bottom: 1px solid var(--screen-line);
+  font-size: max(9px, 4.6cqh);
+  white-space: pre;
+  color: var(--screen-dim);
+}
+
+.snake-hud button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--screen-text);
+  cursor: pointer;
+}
+
+.snake-grid {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  padding-top: 1.5cqh;
+  font-size: calc(86cqw / 19.2);
+  line-height: calc(74cqh / 16);
+  white-space: pre;
+}
+
+.snake-grid div {
+  height: calc(74cqh / 16);
+}
+
+.snake-empty { color: rgb(var(--accent-rgb) / 0.22); }
+.snake-body { color: var(--accent); text-shadow: 0 0 6px var(--accent); }
+.snake-head { color: var(--screen-title); text-shadow: 0 0 8px var(--accent); }
+.snake-food { color: var(--amber); text-shadow: 0 0 8px var(--amber); }
+
+.snake-over {
+  position: absolute;
+  top: 14%;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8em;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgb(2 24 30 / 0.62);
+  font: inherit;
+  font-size: max(9px, 4.6cqh);
+  color: var(--screen-title);
+  cursor: pointer;
+}
+
+.snake-over b {
+  font-size: 1.7em;
+  letter-spacing: 0.1em;
+  color: var(--amber);
+}
+
+
+/* ============================================================ 8. Name, intro and facts */
+
+.intro {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin-top: calc(min(var(--stage-w), 100vw) * -0.0953);   /* tucks the name into the bottom of the painting */
+  padding: 0 var(--px);
+  text-align: center;
+  pointer-events: none;      /* the painting underneath stays clickable … */
+}
+
+.intro > :not(h1) {
+  pointer-events: auto;      /* … but the text and buttons are not covered */
+}
+
+h1 {
+  font-size: inherit;
+  font-weight: 400;
+}
+
+/* the name in pixel letters: dark fill, neon outline; starts dim and lights up when the monitor boots */
+.name-art {
+  display: block;
+  font-family: 'Name Art', 'JetBrains Mono', monospace;
+  line-height: 1.128;
+  white-space: pre;
+  color: var(--accent);
+  opacity: 0.14;
+  filter: drop-shadow(1px 0 0 var(--accent)) drop-shadow(-1px 0 0 var(--accent)) drop-shadow(0 1px 0 var(--accent)) drop-shadow(0 -1px 0 var(--accent)) drop-shadow(0 0 7px rgb(var(--accent-rgb) / 0.75));
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.name-art b {
+  font-weight: 400;
+  color: var(--name-fill);
+  -webkit-text-stroke: 1.5px currentColor;
+}
+
+.name-art.wide {
+  font-size: min(19.5px, calc((100vw - 2 * var(--px)) / 60), calc(var(--stage-w) * 19.5 / 1280));
+}
+
+.name-art.stacked {
+  display: none;
+}
+
+.eyebrow {
+  margin-top: 30px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--accent);
+}
+
+.summary {
+  max-width: 780px;
+  margin-top: 18px;
+  font-size: 18.5px;
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 36px;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 32px;
+  margin: 0 var(--px) 88px;
+  border-top: 1px solid var(--line);
+}
+
+.facts > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px 0 0;
+}
+
+.facts dt { font-size: 12px; }
+.facts dd { font-size: 15.5px; line-height: 1.5; }
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.status-dot {
+  position: relative;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.status-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: ping 2.4s ease-out infinite;
+}
+
+@keyframes ping {
+  0% { transform: scale(1); opacity: 0.55; }
+  80%, 100% { transform: scale(2.8); opacity: 0; }
+}
+
+
+/* ============================================================ 9. Monitors (shared frame) */
+
+.monitor {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 12px 0;
+  border: 1.5px solid var(--bezel-edge);
+  border-radius: 22px;
+  background: var(--bezel);
+  box-shadow: 0 20px 44px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 -2px 0 rgb(0 0 0 / 0.35);
+}
+
+.monitor-glass {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  overflow: hidden;
+  border-radius: 15px / 13px;
+  background: var(--screen);
+  box-shadow: inset 0 0 44px rgb(0 0 0 / 0.5);
+}
+
+.monitor-chin {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  height: 46px;
+  padding: 0 8px;
+  font-size: 12.5px;
+}
+
+.vents {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 24px;
+}
+
+.vents i {
+  display: block;
+  height: 2px;
+  background: rgb(8 6 18 / 0.55);
+}
+
+.monitor-led {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.monitor-led::before,
+.monitor-power {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+
+/* ============================================================ 10. Pipeline ("How a change ships") */
+
+.pipeline {
+  padding: 0 var(--px) 24px;
+}
+
+.pipeline .monitor {
+  border-radius: 30px;
+}
+
+.pipeline .monitor-glass {
+  border-radius: 20px / 18px;
+}
+
+.pipeline h2 {
+  padding: 32px 40px 0;
+  font-size: 12.5px;
+  line-height: 14px;
+  color: var(--accent);
+}
+
+.stages {
+  display: flex;
+  align-items: flex-start;
+  padding: 30px 40px 34px;
+}
+
+.stages li {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.stages li:last-child {
+  flex: none;
+}
+
+/* the line of stations: a ring per stage joined by a thin rail; the last ring is filled */
+.rail {
+  display: flex;
+  align-items: center;
+}
+
+.rail::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+}
+
+.rail::after {
+  content: "";
+  flex: 1 1 0;
+  height: 1px;
+  background: var(--screen-line);
+}
+
+.stages li:last-child .rail::before { background: var(--accent); }
+.stages li:last-child .rail::after { display: none; }
+
+.stage-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-right: 20px;
+}
+
+.stage-text strong {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--screen-title);
+}
+
+.stage-text small {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--screen-text);
+}
+
+.ticker {
+  overflow: hidden;
+  padding: 11px 0;
+  border-top: 1px solid var(--screen-line);
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: rgb(var(--accent-rgb) / 0.34);
+}
+
+
+/* ============================================================ 11. Sections */
+
+.section {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: var(--label-col) minmax(0, 1fr);
+  column-gap: var(--section-gap);
+  align-items: start;
+  padding: 104px var(--px);
+}
+
+.section-wide {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 56px;
+}
+
+/* night sky behind each section (stars come from script.js) and a glowing horizon on top */
+.stars {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.stars.horizon::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: var(--px);
+  left: var(--px);
+  height: 1px;
+  background: linear-gradient(90deg, rgb(var(--accent-rgb) / 0) 0%, rgb(var(--accent-rgb) / 0.55) 50%, rgb(var(--accent-rgb) / 0) 100%);
+  box-shadow: 0 0 14px rgb(var(--accent-rgb) / 0.4);
+}
+
+.star {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  transition: opacity 700ms ease-in-out;
+}
+
+.section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 44px;
+}
+
+.bars i {
+  display: block;
+  height: 5px;
+  background: var(--accent);
+}
+
+.bars i:nth-child(2) {
+  height: 3px;
+}
+
+.section-head .label {
+  font-size: 13px;
+  color: var(--accent);
+}
+
+.section-head h2 {
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+
+/* ============================================================ 12. Experience, skills, education */
+
+.role {
+  display: flex;
+  flex-direction: column;
+}
+
+.role + .role {
+  margin-top: 56px;
+  padding-top: 56px;
+  border-top: 1px solid var(--line);
+}
+
+.role-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.role h3 {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.dates {
+  flex: none;
+  font-size: 14.5px;
+  color: var(--muted);
+}
+
+.org {
+  margin-top: 6px;
+  font-size: 16.5px;
+  color: var(--muted);
+}
+
+.bullets {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 26px;
+}
+
+.bullets li {
+  position: relative;
+  padding-left: 30px;
+  font-size: 16.5px;
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+
+.bullets li::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: 0;
+  width: 14px;
+  height: 2px;
+  background: var(--accent);
+}
+
+/* label / value rows (skills, education) */
+.rows {
+  border-top: 1px solid var(--line);
+}
+
+.rows > div {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  column-gap: 24px;
+  align-items: center;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.rows dd {
+  font-size: 16.5px;
+  line-height: 1.7;
+}
+
+/* skills and certificates as keys of the retro keyboard */
+.keycaps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.keycaps li {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--keycap-edge);
+  border-bottom: 4px solid #1E1C33;
+  border-radius: 8px;
+  background: var(--keycap);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 6px 14px rgb(0 0 0 / 0.35);
+  font-size: 14.5px;
+  line-height: 1.3;
+}
+
+.education .rows {
+  margin-top: 48px;
+}
+
+.education .rows > div {
+  align-items: baseline;
+  padding: 22px 0;
+}
+
+.activity {
+  display: block;
+}
+
+.activity + .activity {
+  margin-top: 12px;
+}
+
+
+/* ============================================================ 13. Projects (monitors that power on when scrolled to) */
+
+.project-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+}
+
+.project {
+  border-color: var(--accent);
+  transition: border-color 300ms ease-out;
+}
+
+.project .monitor-glass {
+  position: relative;
+  gap: 12px;
+  min-height: 300px;
+  padding: 26px 24px 24px;
+}
+
+.project .monitor-led::before {
+  transition: background 300ms ease-out;
+}
+
+.project-number {
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+  color: var(--screen-dim);
+}
+
+.project h3 {
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: var(--screen-title);
+}
+
+.project p {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--screen-text);
+  text-wrap: pretty;
+}
+
+.project-tags {
+  margin-top: auto;
+  padding-top: 10px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--screen-dim);
+}
+
+/* power: .off closes the tube from top and bottom, .line flashes the line it opens from */
+.project .monitor-glass::before,
+.project .monitor-glass::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 0;
+  background: #05080B;
+  transition: height 260ms linear;
+}
+
+.project .monitor-glass::before { top: 0; }
+.project .monitor-glass::after { bottom: 0; }
+
+.project.off {
+  border-color: var(--bezel-off);
+}
+
+.project.off .monitor-led::before {
+  background: var(--edge);
+}
+
+.project.off .monitor-glass::before,
+.project.off .monitor-glass::after {
+  height: 50.5%;
+}
+
+.power-line {
+  position: absolute;
+  top: 50%;
+  right: 6%;
+  left: 6%;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--glow-white);
+  box-shadow: 0 0 12px 2px rgb(120 220 255 / 0.9);
+  opacity: 0;
+  transform: scaleX(0);
+  transition: transform 200ms linear, opacity 200ms linear;
+}
+
+.project.line .power-line {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+
+/* ============================================================ 14. Contact, city, footer */
+
+.lead {
+  max-width: 700px;
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.lead em {
+  font-style: italic;
+  color: var(--accent);
+}
+
+.contact-links {
+  margin-top: 48px;
+  border-top: 1px solid var(--line);
+}
+
+.contact-links a {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) 24px;
+  column-gap: 24px;
+  align-items: center;
+  min-height: 76px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+}
+
+.contact-links a:hover {
+  background: var(--surface);
+}
+
+.contact-links .icon {
+  color: var(--accent);
+}
+
+.contact-value {
+  font-size: 18px;
+  overflow-wrap: break-word;
+}
+
+.contact-note {
+  margin-top: 24px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+/* the pixel city at sunset (buildings come from script.js) */
+.city {
+  position: relative;
+  height: 220px;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(to bottom, rgb(var(--bg-rgb) / 0) 0, rgb(var(--bg-rgb) / 0) 5px, rgb(var(--bg-rgb) / 0.6) 5px, rgb(var(--bg-rgb) / 0.6) 7px),
+    linear-gradient(to bottom, #1B1740 0%, #4A3A9C 22%, var(--magenta) 44%, var(--pink) 60%, var(--red) 76%, var(--orange) 90%, var(--amber) 100%);
+}
+
+.city-fade {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 38%;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--bg) 0%, rgb(var(--bg-rgb) / 0) 100%);
+}
+
+.sun {
+  position: absolute;
+  bottom: -67px;
+  left: 50%;
+  width: 224px;
+  height: 224px;
+  margin-left: -112px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: linear-gradient(to bottom, #FFD27A 0%, #F7A23F 34%, var(--red) 66%, var(--pink) 100%);
+  box-shadow: 0 0 70px rgb(247 140 70 / 0.45);
+}
+
+.sun i {                   /* the stripes across the lower half */
+  position: absolute;
+  right: 0;
+  left: 0;
+  display: block;
+  background: rgb(27 23 64 / 0.92);
+}
+
+.sun i:nth-child(1) { top: 50%; height: 2px; }
+.sun i:nth-child(2) { top: 58%; height: 3px; }
+.sun i:nth-child(3) { top: 65%; height: 4px; }
+.sun i:nth-child(4) { top: 71%; height: 5px; }
+.sun i:nth-child(5) { top: 77%; height: 6px; }
+.sun i:nth-child(6) { top: 82%; height: 7px; }
+.sun i:nth-child(7) { top: 87%; height: 8px; }
+
+.building,
+.roof {
+  position: absolute;
+  display: block;
+  background: var(--bg);
+}
+
+.building { bottom: 0; }
+.roof { bottom: 100%; }
+
+.windows {                 /* one 4 px window, repeated with box-shadows */
+  position: absolute;
+  top: 8px;
+  left: 5px;
+  display: block;
+  width: 4px;
+  height: 4px;
+  transition: opacity 700ms ease-in-out;
+}
+
+.site-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  height: 88px;
+  padding: 0 var(--px);
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.site-footer a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  color: var(--muted);
+}
+
+.site-footer a:hover {
+  color: var(--text);
+}
+
+.terminal-hint {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.terminal-hint:hover {
+  color: var(--text);
+}
+
+
+/* ============================================================ 15. Cable and wallpaper */
+
+/* the painted cable, continued down the page margin (path and nodes come from script.js) */
+.cable {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 100%;
+  height: 0;
+  pointer-events: none;
+}
+
+.cable svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+}
+
+.cable path {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cable-base { stroke: #4B4790; stroke-width: 3; }
+.cable-shine { stroke: #8E8CE0; stroke-width: 1; transform: translateX(-1px); }
+
+.cable-lit {
+  stroke: var(--accent);
+  stroke-width: 3;
+  filter: drop-shadow(0 0 4px var(--accent));
+  transition: stroke-dasharray 200ms linear;
+}
+
+.cable-pulse {
+  fill: #E8FAFF;
+  filter: drop-shadow(0 0 6px var(--accent)) drop-shadow(0 0 12px var(--accent));
+}
+
+.cable-tick {
+  position: absolute;
+  height: 1px;
+  background: var(--edge);
+  transition: background 300ms ease-out;
+}
+
+.cable-node,
+.cable-port {
+  position: absolute;
+  border: 2px solid var(--edge);
+  background: var(--bg);
+  transition: border-color 300ms ease-out, box-shadow 300ms ease-out;
+}
+
+.cable-node { width: 9px; height: 9px; border-radius: 50%; }
+.cable-port { width: 14px; height: 14px; border-radius: 3px; }
+
+.cable-tick.on {
+  background: var(--accent);
+}
+
+.cable-node.on,
+.cable-port.on {
+  border-color: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+}
+
+/* the painting as a faint fixed wallpaper: it stays put while the page scrolls over it */
+.wallpaper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wallpaper-picture {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 177.78vh);
+  width: max(100%, 177.78lvh);
+  aspect-ratio: 2576 / 1449;
+  opacity: 0.34;
+  filter: blur(1px);
+  transform: translate(-50%, -50%);
+}
+
+.wallpaper-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 62% 70% at 50% 48%, rgb(var(--bg-rgb) / 0.62) 0%, rgb(var(--bg-rgb) / 0.3) 100%),
+    linear-gradient(to bottom, rgb(var(--bg-rgb) / 0.35) 0%, rgb(var(--bg-rgb) / 0) 30%, rgb(var(--bg-rgb) / 0) 70%, rgb(var(--bg-rgb) / 0.35) 100%);
+}
+
+
+/* ============================================================ 16. Smaller screens, no JS, print */
+
+@media (max-width: 1120px) {
+  .nav {
+    display: none;
+  }
+
+  .menu {
+    display: block;
+    margin-left: -22px;
+  }
+}
+
+@media (max-width: 860px) {
+  :root {
+    --px: 20px;
+  }
+
+  body {
+    font-size: 15px;
+  }
+
+  .desktop-only { display: none; }
+  .mobile-only { display: inline-flex; }
+
+  /* header */
+  .site-header { height: 64px; }
+  .brand { gap: 11px; }
+  .brand b { font-size: 17px; }
+  .logo { width: 26px; height: 21px; }
+
+  /* hero: a taller crop of the painting, name in two lines, buttons stacked */
+  .hero { padding-bottom: 56px; }
+  .stage { width: 100%; aspect-ratio: 680 / 720; }
+  .fade-bottom { height: 36%; }
+  .fade-left, .fade-right { display: none; }
+
+  .intro {
+    align-items: flex-start;
+    margin-top: -14.4vw;
+    text-align: left;
+  }
+
+  .name-art.wide { display: none; }
+
+  .name-art.stacked {
+    display: block;
+    font-size: min(22px, calc((100vw - 2 * var(--px)) / 34.8));
+  }
+
+  .eyebrow { margin-top: 24px; font-size: 12px; }
+  .summary { margin-top: 14px; font-size: 16.5px; line-height: 1.7; }
+
+  .actions {
+    flex-direction: column;
+    align-self: stretch;
+    gap: 10px;
+    margin-top: 30px;
+  }
+
+  .actions .btn { width: 100%; height: 54px; }
+
+  /* facts as label / value rows */
+  .facts { display: block; margin: 0 var(--px) 56px; }
+
+  .facts > div {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    column-gap: 12px;
+    align-items: baseline;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .facts dt { font-size: 11.5px; }
+  .facts dd { font-size: 14.5px; }
+
+  /* pipeline runs top to bottom */
+  .pipeline { padding-bottom: 8px; }
+  .pipeline .monitor { padding: 9px 9px 0; border-radius: 24px; }
+  .pipeline .monitor-glass { border-radius: 16px / 15px; }
+  .pipeline h2 { padding: 24px 20px 0; font-size: 12px; }
+  .pipeline .monitor-chin { height: 36px; }
+  .stages { flex-direction: column; align-items: stretch; padding: 22px 20px 24px; }
+  .stages li, .stages li:last-child { flex-direction: row; gap: 16px; flex: none; }
+  .rail { flex-direction: column; flex: none; width: 13px; }
+  .rail::before { width: 13px; height: 13px; margin-top: 6px; }
+  .rail::after { width: 1px; height: auto; }
+
+  .stage-text {
+    flex: 1 1 0;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 0 18px;
+  }
+
+  .stages li:last-child .stage-text { padding-bottom: 0; }
+  .stage-text strong { font-size: 15px; }
+  .stage-text small { font-size: 11.5px; text-align: right; }
+  .ticker { padding: 9px 0; font-size: 11px; }
+
+  /* sections stack */
+  .section { display: block; padding: 64px var(--px); overflow-x: clip; }
+  .section-wide { display: block; }
+  .section-head { gap: 10px; margin-bottom: 32px; }
+  .bars { width: 38px; }
+  .section-head .label { font-size: 12px; }
+  .section-head h2 { font-size: 32px; }
+
+  /* roles: title, place, dates, then bullets */
+  .role + .role { margin-top: 40px; padding-top: 40px; }
+  .role-head { display: contents; }
+  .role h3 { order: 0; font-size: 20px; }
+  .org { order: 1; margin-top: 4px; font-size: 15px; }
+  .dates { order: 2; margin-top: 6px; font-size: 13px; }
+  .bullets { order: 3; gap: 12px; margin-top: 20px; }
+  .bullets li { padding-left: 24px; font-size: 15px; line-height: 1.7; }
+  .bullets li::before { top: 12px; width: 12px; }
+
+  .rows > div,
+  .education .rows > div {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 16px 0;
+  }
+
+  .rows dt { font-size: 11.5px; }
+  .rows dd { font-size: 15px; }
+  .keycaps { gap: 7px; }
+  .keycaps li { font-size: 13.5px; }
+  .education .rows { margin-top: 32px; }
+
+  .project-list { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .project .monitor-glass { min-height: 0; padding: 22px 20px 20px; }
+  .project h3 { font-size: 19.5px; }
+
+  .lead { font-size: 30px; line-height: 1.2; }
+  .contact-links { margin-top: 32px; }
+
+  .contact-links a {
+    grid-template-columns: 88px minmax(0, 1fr) 20px;
+    column-gap: 12px;
+    min-height: 64px;
+  }
+
+  .contact-links .label { font-size: 11.5px; }
+  .contact-value { font-size: 15.5px; }
+  .contact-note { margin-top: 20px; font-size: 14px; }
+
+  .site-footer { height: 76px; font-size: 13px; }
+  .footer-place, .terminal-hint { display: none; }
+
+  .terminal-input input { font-size: 16px; }    /* 16 px stops iOS from zooming in on focus */
+}
+
+/* without JavaScript nothing animates, so show the name lit and the screen open */
+html:not(.js) .name-art { opacity: 1; }
+html:not(.js) .shutter { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+@media print {
+  .menu, .nav, .actions, .city, .round-btn, .terminal, .terminal-hint, .cable { display: none; }
+  .project.off .monitor-glass::before, .project.off .monitor-glass::after { height: 0; }
+  .name-art { opacity: 1 !important; }
+}
